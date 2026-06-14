@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deadline Desk — ตารางส่งงาน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Sukhumvit+Set:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.1.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="desk-mat" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><i class="ti ti-stack-2"></i></span>
+      <div class="brand-text">
+        <h1>Deadline Desk</h1>
+        <p>โต๊ะวางแผนงานของคุณ</p>
+      </div>
+    </div>
+
+    <div class="clock-card" id="liveClock">
+      <span class="clock-label">เวลาตอนนี้</span>
+      <span class="clock-time" id="clockTime">--:--:--</span>
+      <span class="clock-date" id="clockDate">- - -</span>
+    </div>
+
+    <div class="level-card" id="levelCard">
+      <div class="level-ring" id="levelRing">
+        <span class="level-num" id="levelNum">1</span>
+      </div>
+      <div class="level-text">
+        <span class="level-title" id="levelTitle">นักวางแผนมือใหม่</span>
+        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+        <span class="xp-label" id="xpLabel">0 / 100 XP</span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="customizeBtn" aria-label="เปิดแผงตกแต่ง">
+      <i class="ti ti-palette" aria-hidden="true"></i>
+      <span>ตกแต่ง</span>
+    </button>
+  </header>
+
+  <main class="layout">
+    <section class="board" aria-label="รายการงานเรียงตามกำหนดส่ง">
+      <div class="board-head">
+        <div>
+          <h2>คิวงานของคุณ</h2>
+          <p class="board-sub">เรียงจากใกล้หมดเวลามากที่สุดไปน้อยที่สุดโดยอัตโนมัติ</p>
+        </div>
+        <button class="primary-btn" id="addTaskBtn">
+          <i class="ti ti-plus" aria-hidden="true"></i> เพิ่มงาน
+        </button>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="กรองงาน">
+        <button class="chip active" data-filter="all">ทั้งหมด</button>
+        <button class="chip" data-filter="pinned">ปักหมุดสำคัญ</button>
+        <button class="chip" data-filter="done">ส่งแล้ว</button>
+        <button class="chip" data-filter="overdue">เลยกำหนด</button>
+      </div>
+
+      <ul class="task-list" id="taskList"></ul>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <i class="ti ti-coffee" aria-hidden="true"></i>
+        <p>ยังไม่มีงานในหมวดนี้ — พักจิบกาแฟแล้วค่อยกลับมาดูใหม่</p>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="panel-card">
+        <h3><i class="ti ti-bell-ringing" aria-hidden="true"></i> งานที่ใกล้ถึงกำหนด</h3>
+        <ul class="alert-list" id="alertList"></ul>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="ti ti-trophy" aria-hidden="true"></i> ของตกแต่งที่ปลดล็อก</h3>
+        <p class="panel-hint">ส่งงานก่อนเวลาเพื่อเก็บ XP และปลดล็อกของตกแต่งใหม่</p>
+        <div class="reward-grid" id="rewardGrid"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3><i class="ti ti-chart-bar" aria-hidden="true"></i> สรุปสถานะ</h3>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">งานทั้งหมด</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statDone">0</span>
+            <span class="stat-label">ส่งแล้ว</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statEarly">0</span>
+            <span class="stat-label">ส่งก่อนเวลา</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statOverdue">0</span>
+            <span class="stat-label">เลยกำหนด</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Add / Edit task modal -->
+  <div class="modal-backdrop" id="taskModalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">เพิ่มงานใหม่</h3>
+        <button class="icon-btn ghost" id="closeModalBtn" aria-label="ปิดหน้าต่าง"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+      <form id="taskForm">
+        <label class="field">
+          <span>ชื่องาน</span>
+          <input type="text" id="taskTitle" placeholder="เช่น ส่งรายงานวิชาเคมี" required />
+        </label>
+
+        <label class="field">
+          <span>วิชา / หมวดหมู่</span>
+          <input type="text" id="taskSubject" placeholder="เช่น เคมี, คณิตศาสตร์" />
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>วันที่กำหนดส่ง</span>
+            <input type="date" id="taskDate" required />
+          </label>
+          <label class="field">
+            <span>เวลาที่กำหนดส่ง</span>
+            <input type="time" id="taskTime" required />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>รายละเอียดเพิ่มเติม</span>
+          <textarea id="taskNotes" rows="2" placeholder="รายละเอียด, ลิงก์, หรือสิ่งที่ต้องเตรียม"></textarea>
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="taskPinned" />
+          <span><i class="ti ti-pin" aria-hidden="true"></i> ติดสติกเกอร์ไฮไลท์ (งานสำคัญมาก)</span>
+        </label>
+
+        <input type="hidden" id="taskId" />
+
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" id="deleteTaskBtn" hidden>ลบงานนี้</button>
+          <button type="submit" class="primary-btn">บันทึกงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Customize panel -->
+  <div class="modal-backdrop" id="customizeBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="customizeTitle">
+      <div class="modal-head">
+        <h3 id="customizeTitle"><i class="ti ti-palette" aria-hidden="true"></i> ตกแต่งโต๊ะทำงาน</h3>
+        <button class="icon-btn ghost" id="closeCustomizeBtn" aria-label="ปิดหน้าต่าง"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="customize-section">
+        <h4>เลือกธีม</h4>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="customize-section">
+        <h4>ปรับแต่งสีเน้นเอง</h4>
+        <label class="field inline">
+          <span>สีเน้น (accent)</span>
+          <input type="color" id="customAccent" />
+        </label>
+        <label class="field inline">
+          <span>มุมโค้งของการ์ด</span>
+          <input type="range" id="cornerRadius" min="4" max="28" step="2" />
+        </label>
+      </div>
+
+      <div class="customize-section">
+        <h4>สติกเกอร์ตกแต่งที่ปลดล็อก</h4>
+        <p class="panel-hint">คลิกเพื่อปักไว้บนโต๊ะทำงาน — สะสมเพิ่มได้จากการส่งงานก่อนเวลา</p>
+        <div class="sticker-grid" id="customizeStickerGrid"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="resetThemeBtn">คืนค่าเริ่มต้น</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Desk decoration layer (unlocked stickers placed on desk) -->
+  <div class="desk-decor" id="deskDecor" aria-hidden="true"></div>
+
+  <!-- Toast notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
